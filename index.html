@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F3EE" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23141518'/><circle cx='16' cy='16' r='6' fill='%23E6432A'/></svg>" />
+  <title>SODA L6 Showcase — Exhibition Floor Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">SODA</span>
+        <div class="brand-text">
+          <h1 id="site-title">SODA L6 Showcase</h1>
+          <p id="site-subtitle">School of Digital Arts · Floor Guide</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-view-mode" class="icon-pill" type="button" aria-label="Toggle 3D stack or flat view" title="Toggle 3D / Flat view">
+          <span id="view-mode-label">3D</span>
+        </button>
+        <button id="btn-directory" class="icon-pill icon-pill--primary" type="button" aria-label="Open list of all works">
+          <span>All Works</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Optional Coordinate Picker Banner (shown only with ?place=1) -->
+    <div id="place-banner" class="place-banner" hidden>
+      <div class="place-banner-text">
+        <strong>Placement Mode:</strong> Tap the active floor plan to get <code>x, y</code> coordinates.
+      </div>
+      <div id="place-output" class="place-output">Ready</div>
+    </div>
+
+    <!-- Main Interactive Stage -->
+    <main class="stage-wrapper">
+      <!-- Stacked 3D Building Container -->
+      <section class="stack-stage" id="stack-stage" aria-label="Interactive stacked floor plans of SODA">
+        <div class="stack-scene" id="stack-scene">
+          <!-- Floor layers injected by app.js -->
+        </div>
+      </section>
+
+      <!-- Vertical Floor Slider (Right Rail) -->
+      <aside class="floor-slider-rail" aria-label="Floor selector slider">
+        <div class="slider-hint" aria-hidden="true">FLOOR</div>
+        <div class="slider-track-wrap" id="slider-track-wrap">
+          <div class="slider-track-line" aria-hidden="true"></div>
+          <div class="slider-thumb" id="slider-thumb" aria-hidden="true"></div>
+          <div class="slider-stops" id="slider-stops" role="tablist" aria-orientation="vertical" aria-label="Select floor">
+            <!-- Floor stop buttons injected by app.js -->
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Active Floor Summary & Quick Work Pills -->
+    <footer class="floor-footer" aria-live="polite">
+      <div class="floor-meta">
+        <span class="floor-code-badge" id="active-floor-code">GF</span>
+        <div class="floor-meta-text">
+          <h2 id="active-floor-name">Ground Floor</h2>
+          <p id="active-floor-sub">Main Entrance, Reception &amp; Gallery</p>
+        </div>
+      </div>
+      <div class="floor-works-strip" id="floor-works-strip">
+        <!-- Quick-tap pills for works on the current floor -->
+      </div>
+    </footer>
+  </div>
+
+  <!-- Backdrop Overlay -->
+  <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+
+  <!-- Work Detail Bottom Sheet -->
+  <section
+    id="work-sheet"
+    class="bottom-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sheet-title"
+    aria-hidden="true"
+  >
+    <div class="sheet-handle-bar" id="sheet-drag-handle" aria-hidden="true">
+      <span class="sheet-handle"></span>
+    </div>
+    <div class="sheet-scroll">
+      <div class="sheet-header">
+        <div class="sheet-eyebrow">
+          <span class="badge-team" id="sheet-team">TEAM 1</span>
+          <span class="badge-loc" id="sheet-location">GROUND FLOOR · MODAL GALLERY</span>
+        </div>
+        <button id="btn-close-sheet" class="close-btn" type="button" aria-label="Close work details">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <h3 class="sheet-title" id="sheet-title">Work Title</h3>
+      <p class="sheet-description" id="sheet-description"></p>
+
+      <div class="sheet-creators-section">
+        <h4 class="section-kicker">Creators</h4>
+        <ul class="creators-list" id="sheet-creators"></ul>
+      </div>
+
+      <div class="sheet-nav">
+        <button id="btn-prev-work" class="nav-work-btn" type="button">← Previous</button>
+        <span class="nav-work-counter" id="sheet-counter">1 / 8</span>
+        <button id="btn-next-work" class="nav-work-btn" type="button">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- All Works Directory Sheet -->
+  <section
+    id="directory-sheet"
+    class="bottom-sheet bottom-sheet--tall"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="directory-heading"
+    aria-hidden="true"
+  >
+    <div class="sheet-handle-bar" aria-hidden="true">
+      <span class="sheet-handle"></span>
+    </div>
+    <div class="sheet-scroll">
+      <div class="sheet-header">
+        <div>
+          <span class="section-kicker">Exhibition Index</span>
+          <h3 class="sheet-title sheet-title--sm" id="directory-heading">All Showcase Works</h3>
+        </div>
+        <button id="btn-close-directory" class="close-btn" type="button" aria-label="Close directory">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="directory-list" class="directory-list">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <script src="floors.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Keep raw source floorplan PDFs out of the public Pages site
+floorplans/
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
