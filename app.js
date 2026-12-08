@@ -85,11 +85,41 @@
     updateSliderThumb(currentLevel);
     updateFooterInfo(activeFloorLevel);
 
+    // Handle flexible deep links (e.g. ?work=team-1, ?work=1, #team-1, or ?floor=02)
+    handleInitialDeepLink();
+
     // Recompute vertical spacing on viewport resize
     window.addEventListener('resize', () => {
       applyStackLayout(currentLevel);
       updateSliderThumb(currentLevel);
     });
+  }
+
+  function handleInitialDeepLink() {
+    const params = new URLSearchParams(window.location.search);
+    const rawWork = params.get('work') || window.location.hash.replace(/^#/, '');
+    const rawFloor = params.get('floor');
+
+    if (rawWork) {
+      const normalized = rawWork.trim().toLowerCase();
+      const match = WORKS.find(
+        (w) =>
+          w.id.toLowerCase() === normalized ||
+          String(w.teamNumber) === normalized ||
+          `team-${w.teamNumber}` === normalized
+      );
+      if (match) {
+        // Brief delay so initial layout paints cleanly before sheet slides up
+        requestAnimationFrame(() => {
+          openWorkSheet(match.id);
+        });
+        return;
+      }
+    }
+
+    if (rawFloor && typeof levelById[rawFloor] === 'number') {
+      goToFloor(levelById[rawFloor]);
+    }
   }
 
   /* ------------------------------------------------------------------------
